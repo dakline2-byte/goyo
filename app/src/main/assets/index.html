@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고요 소리 쉼터</title>
+<style>
+/* VOICE: 조용하고 다정한 밤, 어르신도 한눈에 읽는 큰 글씨
+   IDEA: 산사 마당에서 올려다본 달 — 달이 곧 소리를 켜는 단추
+   PICTURE: 능선 위의 달과 물결, 소리가 켜지면 달무리가 번진다
+   COLOUR+TYPE: 먹빛 바탕, 달빛 아이보리, 청자색 한 점 / Noto Serif KR + Noto Sans KR
+   LAYOUT: 한 줄 세로 흐름, 달 → 질문 또는 조절판 */
+:root{color-scheme:dark;--bg:#15181d;--bg2:#1e2329;--ink:#ece6d8;--mut:#aaa594;--cel:#9cc4b2;--line:#353c45}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body.big{font-size:20px}
+h1,h2,.q{font-family:"Noto Serif KR",serif;font-weight:600;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg2);border-radius:14px;min-height:56px;padding:10px 18px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cel);outline-offset:3px}
+button.sel{border-color:var(--cel);background:#26342f;color:#fff}
+button.go{background:var(--ink);color:#15181d;border-color:var(--ink);font-weight:500;width:100%}
+.wrap{max-width:560px;margin:0 auto;padding:0 max(5vw,16px) 48px}
+.mut{color:var(--mut);font-size:.85em}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.sky{position:relative;height:316px;background:linear-gradient(#0f1216,#1b222a 70%,#15181d);overflow:hidden}
+.sky svg{position:absolute;left:0;bottom:0;width:100%;height:120px}
+.brand{position:absolute;left:max(5vw,16px);top:18px;line-height:1.2}
+.brand b{font:600 30px "Noto Serif KR",serif;letter-spacing:.2em}
+#moon{position:absolute;left:50%;top:84px;width:132px;height:132px;margin-left:-66px;border-radius:50%;border:0;padding:0;
+ background:radial-gradient(circle at 38% 34%,#fffdf4,#e9e1c9 55%,#bfb89f);box-shadow:0 0 40px #ece6d833;transition:box-shadow 1.5s,filter 1.5s;filter:brightness(.72)}
+.on #moon{filter:none;box-shadow:0 0 70px #ece6d877}
+.breath #moon{animation:br 10s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(.86)}40%{transform:scale(1.12)}}
+.ring{position:absolute;left:50%;top:150px;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:1px solid #ece6d855;opacity:0;pointer-events:none}
+.on .ring{animation:rp 6s linear infinite}.on .ring+.ring{animation-delay:3s}
+@keyframes rp{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.6);opacity:0}}
+#state{position:absolute;left:0;right:0;top:232px;text-align:center;font-size:15px;color:var(--mut)}
+</style>
+<div class="sky">
+ <div class="brand"><b>고요</b><br><span class="mut" data-t="tag">귀가 쉬어 가는 곳</span></div>
+ <span class="ring"></span><span class="ring"></span>
+ <button id="moon" aria-label="소리 켜기 / 끄기"></button>
+ <div id="state"></div>
+ <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 26 L14 12 L26 22 L40 6 L56 22 L70 10 L86 24 L100 14 V40 H0Z" fill="#232b33"/>
+  <path d="M0 32 L18 20 L34 30 L52 18 L68 30 L84 22 L100 30 V40 H0Z" fill="#1b2128"/>
+  <path d="M0 37 Q25 33 50 37 T100 36 V40 H0Z" fill="#15181d"/>
+ </svg>
+</div>
+
+<style>
+.scr{padding-top:26px}.q{font-size:1.45em;line-height:1.35;margin-bottom:16px}
+.opts{display:grid;gap:10px}.opts button{text-align:left}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 auto;min-height:48px;padding:6px 14px}
+.cm{margin:20px 0 14px;padding-left:14px;border-left:2px solid var(--cel);font-family:"Noto Serif KR",serif}
+input[type=range]{width:100%;height:44px;accent-color:var(--cel);margin:0}
+.hz{font:600 2em "Noto Serif KR",serif;text-align:center;white-space:nowrap}
+</style>
+<div class="wrap">
+<section class="scr" id="s0">
+ <p class="q" data-t="intro">소리를 켜고 편안히 앉아 주세요. 몇 가지만 여쭤볼게요.</p>
+ <div class="row langs" style="margin-bottom:18px"></div>
+ <button class="go" id="start" data-t="start">시작하기</button>
+</section>
+<section class="scr" id="s1" hidden>
+ <p class="q" data-t="q1"></p><div class="opts" id="o1"></div>
+ <div hidden class="after"><p class="cm" data-t="c1"></p><button class="go nx" data-t="next"></button></div>
+</section>
+<section class="scr" id="s2" hidden>
+ <p class="q" data-t="q2"></p><p class="mut" data-t="q2h"></p><div class="opts" id="o2"></div>
+ <div hidden class="after"><p class="cm"><span data-t="c2"></span> <span id="c2p" data-t="c2p"></span></p><button class="go nx" data-t="next"></button></div>
+</section>
+<section class="scr" id="s3" hidden>
+ <p class="q" data-t="q3"></p>
+ <div class="hz"><span id="hz">6000</span> Hz</div>
+ <input type="range" id="fq" min="0" max="100" step="0.5" aria-label="Hz">
+ <div class="row" style="margin-top:12px"><button id="fok" class="sel" data-t="ok"></button><button id="fskip" data-t="skip"></button></div>
+ <div hidden class="after"><p class="cm" data-t="c3"></p><button class="go nx" data-t="next"></button></div>
+</section>
+<section class="scr" id="s4" hidden>
+ <p class="q" data-t="q4"></p><div class="opts" id="o4"></div>
+ <div hidden class="after"><p class="cm" data-t="c4"></p><button class="go nx" data-t="enter"></button></div>
+</section>
+
+<style>
+.card{border-top:1px solid var(--line);padding:22px 0}.card h2{font-size:1.15em;margin-bottom:12px}
+.mx{display:grid;grid-template-columns:6.5em 1fr;align-items:center;gap:4px 12px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px}.sw button{flex:none;min-width:84px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:14px}
+.bars i{flex:1;background:var(--cel);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+#rem{font:600 1.3em "Noto Serif KR",serif;white-space:nowrap}
+</style>
+<section id="s5" hidden>
+ <p class="mut" style="text-align:center;margin:14px 0" data-t="hint"></p>
+ <div class="card"><h2 data-t="scene"></h2><div class="row" id="scn"></div></div>
+ <div class="card"><h2 data-t="mix"></h2><div class="mx" id="mx"></div>
+  <div class="mx" style="margin-top:14px"><b data-t="vol"></b><input type="range" id="vol" min="0" max="100"></div>
+  <p class="mut" data-t="tip"></p></div>
+ <div class="card"><div class="sw"><h2 data-t="notch" style="margin:0"></h2><button id="nt"></button></div>
+  <p class="mut" id="nd"></p><button id="re" data-t="re" style="min-height:44px"></button></div>
+ <div class="card"><div class="sw"><h2 data-t="timer" style="margin:0"></h2><span id="rem"></span></div><div class="row" id="tm" style="margin-top:12px"></div></div>
+ <div class="card"><div class="sw"><h2 data-t="breath" style="margin:0"></h2><button id="bt"></button></div></div>
+ <div class="card"><h2 data-t="log"></h2><div class="row" id="lg"></div><div class="bars" id="bars"></div><p class="mut" data-t="logh"></p></div>
+ <div class="card"><p class="mut" data-t="disc"></p><div class="row langs" style="margin:14px 0"></div>
+  <button id="reset" data-t="reset" style="min-height:44px"></button>
+  <p class="mut" style="text-align:center;margin-top:28px">Directed by 매너박</p></div>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T={
+ko:{name:'한국어',tag:'귀가 쉬어 가는 곳',intro:'소리를 켜고 편안히 앉아 주세요. 몇 가지만 여쭤볼게요.',start:'시작하기',next:'다음',enter:'고요로 들어가기',
+q1:'올해 연세가 어떻게 되시나요?',a1:['40대 이하','50대','60대','70대 이상'],c1:'오래 애써 온 귀입니다. 오늘은 조금 쉬게 해 드릴게요.',
+q2:'귀에서 나는 소리는 어떤 소리에 가까운가요?',q2h:'눌러 보시면 작게 들려 드립니다.',a2:['삐— 하는 높은 소리','윙— 하는 낮은 소리','쉬— 하는 바람 소리','매미 우는 소리','쿵쿵 뛰는 맥박 소리'],
+c2:'그 소리, 혼자만 듣는 것이 아닙니다. 어른 열 분 가운데 한두 분이 같은 소리와 함께 지냅니다.',c2p:'맥박처럼 뛰는 소리는 이비인후과에서 한 번 확인해 보시길 권합니다.',
+q3:'막대를 움직여, 내 귀의 소리와 가장 비슷한 높이를 찾아 주세요.',ok:'이 소리와 비슷해요',skip:'잘 모르겠어요',c3:'찾으셨네요. 이 높이만 살짝 비워 둔 소리를 지어 드릴게요.',
+q4:'언제 가장 힘드신가요?',a4:['잠자리에 들 때','주변이 조용할 때','하루 종일'],c4:'알겠습니다. 그 시간에 맞춰 준비해 두었습니다.',
+hint:'달을 누르면 소리가 켜지고 꺼집니다',onS:'소리가 흐르고 있습니다',offS:'달을 눌러 주세요',
+scene:'산사의 하루',scenes:['새벽','낮','저녁','밤'],mix:'소리 섞기',layers:['빗소리','계곡물','파도','바람','풀벌레','싱잉볼','포근한 울림'],
+vol:'전체 크기',tip:'귀의 소리보다 조금 작게 틀어 두는 것이 좋습니다.',
+notch:'내 소리 맞춤',nd:'내 귀의 소리 높이({f}Hz) 둘레만 비워 둔 소리로 들려 드립니다.',nn:'소리 높이를 찾으면 쓸 수 있습니다.',re:'소리 높이 다시 찾기',onB:'켜짐',offB:'꺼짐',
+timer:'꺼짐 예약',tm:['15분','30분','60분','계속'],breath:'달과 함께 호흡',bin:'들이쉬고',bout:'천천히 내쉬고',
+log:'오늘 귀는 어떠셨나요?',logs:['아주 편안','편안','보통','시끄러움','많이 시끄러움'],logh:'지난 7일 — 막대가 낮을수록 편안했던 날',
+disc:'고요는 의료기기가 아니며 치료를 대신하지 않습니다. 갑자기 한쪽 귀가 안 들리거나 어지럼이 함께 오면 바로 이비인후과를 찾아 주세요.',reset:'처음부터 다시'},
+en:{name:'English',tag:'A resting place for your ears',intro:'Turn your sound on and sit comfortably. I will ask just a few questions.',start:'Begin',next:'Next',enter:'Enter Goyo',
+q1:'How old are you this year?',a1:['Under 50','50s','60s','70 or older'],c1:'Your ears have worked hard for a long time. Let them rest a little today.',
+q2:'What does the sound in your ears resemble?',q2h:'Tap one and it will play softly.',a2:['A high ringing','A low hum','A hiss, like wind','Cicadas','A beat, like a pulse'],
+c2:'You are not alone with this sound. One or two in every ten adults live with it.',c2p:'A sound that beats like a pulse is worth having checked by an ear doctor.',
+q3:'Move the bar until the tone is closest to the sound you hear.',ok:'That is close',skip:'I am not sure',c3:'Found it. I will shape a sound that leaves just this pitch empty.',
+q4:'When is it hardest?',a4:['Going to bed','When it is quiet','All day long'],c4:'Understood. Everything is ready for that time.',
+hint:'Tap the moon to turn the sound on or off',onS:'The sound is flowing',offS:'Tap the moon',
+scene:'A day at the mountain temple',scenes:['Dawn','Day','Evening','Night'],mix:'Blend the sounds',layers:['Rain','Stream','Waves','Wind','Crickets','Singing bowl','Warm drone'],
+vol:'Volume',tip:'Slightly quieter than the sound in your ears works best.',
+notch:'Fitted to my sound',nd:'Plays with only the band around your pitch ({f} Hz) left empty.',nn:'Available once you find your pitch.',re:'Find my pitch again',onB:'On',offB:'Off',
+timer:'Sleep timer',tm:['15 min','30 min','60 min','Keep on'],breath:'Breathe with the moon',bin:'Breathe in',bout:'Slowly out',
+log:'How were your ears today?',logs:['Very calm','Calm','So-so','Loud','Very loud'],logh:'Last 7 days — lower bars were calmer days',
+disc:'Goyo is not a medical device and does not replace treatment. If hearing in one ear drops suddenly, or dizziness comes with it, see an ear doctor right away.',reset:'Start over'},
+ja:{name:'日本語',tag:'耳がひと休みする場所',intro:'音を出して、楽な姿勢でお座りください。いくつかだけお尋ねします。',start:'はじめる',next:'次へ',enter:'ゴヨへ入る',
+q1:'今年おいくつになられますか?',a1:['40代以下','50代','60代','70代以上'],c1:'長いあいだ頑張ってきた耳です。今日は少し休ませてあげましょう。',
+q2:'耳の中の音は、どんな音に近いですか?',q2h:'押すと小さくお聞かせします。',a2:['キーンという高い音','ブーンという低い音','シーという風の音','セミの鳴く音','ドクドクという脈の音'],
+c2:'その音を聞いているのは、あなただけではありません。大人の十人に一人か二人が同じ音と暮らしています。',c2p:'脈のように打つ音は、一度耳鼻科で診てもらうことをおすすめします。',
+q3:'バーを動かして、耳の音にいちばん近い高さを探してください。',ok:'この音に近いです',skip:'よく分かりません',c3:'見つかりましたね。この高さだけをそっと空けた音をお作りします。',
+q4:'いちばんつらいのはいつですか?',a4:['床につくとき','まわりが静かなとき','一日中'],c4:'分かりました。その時間に合わせてご用意しました。',
+hint:'月を押すと音がつき、もう一度押すと消えます',onS:'音が流れています',offS:'月を押してください',
+scene:'山寺の一日',scenes:['夜明け','昼','夕方','夜'],mix:'音をまぜる',layers:['雨','せせらぎ','波','風','虫の声','シンギングボウル','やわらかな響き'],
+vol:'全体の音量',tip:'耳の音より少し小さめにしておくのがよいです。',
+notch:'わたしの音に合わせる',nd:'耳の音の高さ({f}Hz)のまわりだけを空けた音でお聞かせします。',nn:'音の高さを見つけると使えます。',re:'音の高さを探しなおす',onB:'オン',offB:'オフ',
+timer:'おやすみタイマー',tm:['15分','30分','60分','つけたまま'],breath:'月といっしょに呼吸',bin:'吸って',bout:'ゆっくり吐いて',
+log:'今日の耳はいかがでしたか?',logs:['とても穏やか','穏やか','ふつう','うるさい','とてもうるさい'],logh:'この7日間 — 棒が低いほど穏やかだった日',
+disc:'ゴヨは医療機器ではなく、治療の代わりにはなりません。急に片方の耳が聞こえなくなったり、めまいを伴うときは、すぐに耳鼻科を受診してください。',reset:'最初からやりなおす'},
+zh:{name:'中文',tag:'让耳朵歇一歇的地方',intro:'请打开声音,舒服地坐好。我只问您几个问题。',start:'开始',next:'下一步',enter:'进入静谧',
+q1:'您今年多大年纪?',a1:['50岁以下','50多岁','60多岁','70岁以上'],c1:'这双耳朵辛苦了很多年。今天让它歇一会儿吧。',
+q2:'耳朵里的声音更像哪一种?',q2h:'点一下,会轻轻放给您听。',a2:['尖细的"嘀——"声','低沉的"嗡——"声','像风的"嘶——"声','蝉鸣声','像脉搏的"咚咚"声'],
+c2:'听到这种声音的不只是您一个人。每十位成年人里,就有一两位与它相伴。',c2p:'像脉搏一样跳动的声音,建议到耳鼻喉科检查一次。',
+q3:'请移动滑块,找到和您耳朵里的声音最接近的高低。',ok:'和这个声音差不多',skip:'我不太确定',c3:'找到了。我会为您做一段只把这个音高轻轻空出来的声音。',
+q4:'什么时候最难受?',a4:['躺下睡觉时','周围很安静时','一整天'],c4:'明白了。已经按那个时间为您准备好了。',
+hint:'点月亮开声音,再点一下关掉',onS:'声音正在流淌',offS:'请点一下月亮',
+scene:'山寺的一天',scenes:['清晨','白天','傍晚','夜晚'],mix:'调配声音',layers:['雨声','溪水','海浪','风','虫鸣','颂钵','温暖的回响'],
+vol:'总音量',tip:'比耳朵里的声音稍微小一点最合适。',
+notch:'贴合我的声音',nd:'只把您耳鸣音高({f}Hz)附近空出来播放。',nn:'找到音高后即可使用。',re:'重新找音高',onB:'开',offB:'关',
+timer:'定时关闭',tm:['15分钟','30分钟','60分钟','一直开'],breath:'跟着月亮呼吸',bin:'吸气',bout:'慢慢呼气',
+log:'今天耳朵感觉怎么样?',logs:['很安宁','安宁','一般','有点吵','很吵'],logh:'最近7天 — 柱子越低,那天越安宁',
+disc:'静谧不是医疗器械,不能代替治疗。如果一侧耳朵突然听不见,或伴有头晕,请立即去耳鼻喉科就诊。',reset:'从头再来'}};
+const D0={lang:'ko',age:-1,kind:-1,f:0,when:-1,mix:[0,0,0,0,0,.6,.5],vol:.6,notch:true,log:{},done:false};
+let S=JSON.parse(JSON.stringify(D0));
+try{Object.assign(S,JSON.parse(localStorage.getItem('goyo')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('goyo',JSON.stringify(S))}catch(e){}};
+const t=k=>T[S.lang][k];
+const SCN=[[0,.3,0,.2,0,.6,.5],[0,.6,0,.3,0,.3,.3],[.5,0,0,.2,.2,.4,.5],[.3,0,.4,0,.4,.2,.6]];
+const DEF=[6000,220,7000,4500,90],SC=[.22,.3,.9,.4,.05,.5,.14],CH=[[73.42,110,146.83,220],[65.41,98,130.81,196],[82.41,123.47,164.81,246.94]];
+const x2f=x=>Math.round(100*Math.pow(120,x/100)),f2x=f=>100*Math.log(f/100)/Math.log(120);
+const day=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+let ac,master,bus,nA,nB,wb,G=[],pad=[],on=false,tone=null,bowlT=0,endT=0,tick=0,br=0,scr=0;
+
+/* ---------- 소리 ---------- */
+function nbuf(brown){const n=ac.sampleRate*5,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;
+ for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w}return b}
+const src=b=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.start(0,Math.random()*4);return s};
+const bq=(type,f,q)=>{const x=ac.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q||.7;return x};
+const lfo=(hz,amt,param)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;g.gain.value=amt;o.connect(g);g.connect(param);o.start();return o};
+const gn=v=>{const g=ac.createGain();g.gain.value=v;return g};
+const chain=(...n)=>n.reduce((a,b)=>(a.connect(b),b));
+const out=()=>{const g=gn(0);g.connect(bus);G.push(g);return g};
+function boot(){
+ if(ac)return;
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ master=gn(0);master.connect(ac.destination);
+ bus=gn(1);nA=bq('allpass',1000,1.4);nB=bq('allpass',1000,1.4);chain(bus,nA,nB,master);
+ wb=nbuf(0);const bb=nbuf(1);
+ chain(src(wb),bq('highpass',900),bq('lowpass',7000),out());
+ {const f=bq('bandpass',1700,.9);lfo(.31,500,f.frequency);lfo(.83,250,f.frequency);chain(src(wb),f,out())}
+ {const a=gn(.5);lfo(.09,.45,a.gain);chain(src(bb),bq('lowpass',900),a,out())}
+ {const f=bq('bandpass',480,1.4),a=gn(.6);lfo(.07,260,f.frequency);lfo(.05,.35,a.gain);chain(src(wb),f,a,out())}
+ {const o=ac.createOscillator(),a=gn(.5),b=gn(.5);o.frequency.value=4300;lfo(17,.5,a.gain);lfo(.6,.5,b.gain);o.start();chain(o,a,b,out())}
+ out();
+ {const lp=bq('lowpass',520);lp.connect(out());
+  pad=CH[0].map((f,i)=>{const o=ac.createOscillator(),a=gn(.25);o.type=i%2?'triangle':'sine';o.frequency.value=f;lfo(.03+i*.017,.15,a.gain);chain(o,a,lp);o.start();return o})}
+ setNotch();setMix();setInterval(loop,1000);
+}
+function setMix(){if(ac)G.forEach((g,i)=>g.gain.setTargetAtTime(S.mix[i]*SC[i],ac.currentTime,.4))}
+function setNotch(){if(!ac)return;const ok=S.notch&&S.f>0;[nA,nB].forEach(n=>{n.type=ok?'notch':'allpass';n.frequency.value=S.f||1000;n.Q.value=1.4})}
+function strike(){const N=[196,220,261.63,293.66,329.63,392,440],f=N[Math.random()*N.length|0]*(Math.random()<.3?2:1),now=ac.currentTime,d=6+Math.random()*4;
+ [[1,1],[1.003,.6],[2.76,.3],[5.4,.1]].forEach(([m,v])=>{const o=ac.createOscillator(),g=gn(0),e=now+d/(m>2?2:1);
+  o.frequency.value=f*m;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(v*.3,now+.03);g.gain.exponentialRampToValueAtTime(.0001,e);
+  chain(o,g,G[5]);o.start(now);o.stop(e+.1)})}
+function play(){boot();ac.resume();on=true;napp(true);master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(S.vol,ac.currentTime,.8);document.body.classList.add('on');ui()}
+function stop(fade){if(!ac)return;on=false;napp(false);endT=0;unprev();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,fade||.4);document.body.classList.remove('on');ui()}
+function prev(kind,f){unprev();if(!ac)return;const g=gn(0),ns=[];let p;g.connect(master);
+ if(kind==2){const s=src(wb),b=bq('bandpass',f,5);chain(s,b,g);ns.push(s);p=b.frequency;g.gain.setTargetAtTime(.6,ac.currentTime,.2)}
+ else{const o=ac.createOscillator(),a=gn(kind>2?.5:1);o.frequency.value=f;o.start();chain(o,a,g);ns.push(o);p=o.frequency;
+  if(kind==3)ns.push(lfo(22,.5,a.gain));if(kind==4)ns.push(lfo(1.1,.5,a.gain));
+  g.gain.setTargetAtTime(kind==4||kind==1?.3:.07,ac.currentTime,.2)}
+ tone={g,ns,p}}
+function unprev(){if(!tone)return;const o=tone;tone=null;o.g.gain.setTargetAtTime(0,ac.currentTime,.15);setTimeout(()=>{o.ns.forEach(n=>{try{n.stop()}catch(e){}});o.g.disconnect()},700)}
+function loop(){
+ const now=ac.currentTime;
+ if(on&&S.mix[5]>0&&now>bowlT){strike();bowlT=now+3+Math.random()*5}
+ if(++tick%45==0){const c=CH[(tick/45)%3];pad.forEach((o,i)=>o.frequency.setTargetAtTime(c[i],now,4))}
+ if(endT){const r=endT-Date.now();if(r<=0){stop(6);$$('#tm button').forEach((b,i)=>b.classList.toggle('sel',i==3))}
+  else{const s=Math.ceil(r/1000);$('#rem').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}}
+ if(!endT)$('#rem').textContent='';
+ if(br)$('#state').textContent=((Date.now()-br)/1000%10)<4?t('bin'):t('bout');
+}
+
+function napp(v){try{window.GoyoApp&&window.GoyoApp.playing(v)}catch(e){}}
+window.goyoStop=()=>{if(on)stop()};
+/* ---------- 화면 ---------- */
+function go(n){scr=n;$$('.scr,#s5').forEach(e=>e.hidden=e.id!='s'+n);if(n!=3)unprev();
+ if(n==3){const f=S.f||DEF[S.kind];$('#fq').value=f2x(f);$('#hz').textContent=f;$('#s3 .after').hidden=true;if(on)prev(S.kind,f)}
+ if(n==5)ui();window.scrollTo(0,0)}
+function opts(el,arr,sel,cb){el.innerHTML=arr.map((a,i)=>`<button class="${i==sel?'sel':''}">${a}</button>`).join('');
+ [...el.children].forEach((b,i)=>b.onclick=()=>cb(i))}
+function ui(){
+ document.documentElement.lang=S.lang;document.body.classList.toggle('big',S.age>=2);
+ $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ $$('.langs').forEach(el=>opts(el,Object.keys(T).map(k=>T[k].name),Object.keys(T).indexOf(S.lang),i=>{S.lang=Object.keys(T)[i];save();ui()}));
+ const ans=(id,arr,key,then)=>opts($(id),t(arr),S[key],i=>{S[key]=i;save();then&&then(i);ui();$(id).parentNode.querySelector('.after').hidden=false});
+ ans('#o1','a1','age');
+ ans('#o2','a2','kind',i=>{S.f=0;if(on){prev(i,DEF[i]);const me=tone;setTimeout(()=>{if(tone==me)unprev()},4000)}});
+ ans('#o4','a4','when',i=>{const h=new Date().getHours();S.mix=SCN[i==0?3:h>=5&&h<9?0:h<17?1:h<21?2:3].slice();setMix()});
+ $('#c2p').hidden=S.kind!=4;
+ if(!br)$('#state').textContent=scr==5?t(on?'onS':'offS'):'';
+ opts($('#scn'),t('scenes'),SCN.findIndex(m=>m.join()==S.mix.join()),i=>{S.mix=SCN[i].slice();setMix();save();ui();if(!on)play()});
+ $('#mx').innerHTML=t('layers').map((l,i)=>`<span>${l}</span><input type="range" min="0" max="100" value="${Math.round(S.mix[i]*100)}" data-i="${i}" aria-label="${l}">`).join('');
+ $$('#mx input').forEach(e=>e.oninput=()=>{S.mix[e.dataset.i]=e.value/100;setMix();save();$$('#scn button').forEach(b=>b.classList.remove('sel'))});
+ $('#vol').value=S.vol*100;
+ const has=S.f>0;$('#nt').textContent=t(S.notch&&has?'onB':'offB');$('#nt').classList.toggle('sel',S.notch&&has);$('#nt').disabled=!has;
+ $('#nd').textContent=has?t('nd').replace('{f}',S.f):t('nn');
+ opts($('#tm'),t('tm'),endT?-1:3,i=>{const m=[15,30,60,0][i];endT=m?Date.now()+m*6e4:0;if(m&&!on)play();$$('#tm button').forEach((b,j)=>b.classList.toggle('sel',j==i))});
+ $('#bt').textContent=t(br?'onB':'offB');$('#bt').classList.toggle('sel',!!br);
+ const td=day(new Date());opts($('#lg'),t('logs'),(S.log[td]||0)-1,i=>{S.log[td]=i+1;save();ui()});
+ $('#bars').innerHTML=[6,5,4,3,2,1,0].map(n=>{const d=new Date();d.setDate(d.getDate()-n);const v=S.log[day(d)]||0;return `<i style="height:${v*20}%" title="${d.getMonth()+1}/${d.getDate()}"></i>`}).join('');
+}
+$('#moon').onclick=()=>on?stop():play();
+$('#start').onclick=()=>{play();go(1)};
+$$('.nx').forEach(b=>b.onclick=()=>{
+ if(scr==1)go(2);else if(scr==2)go(S.kind==4?4:3);else if(scr==3)go(S.done?5:4);
+ else{S.done=true;if(S.when==0&&on)endT=Date.now()+30*6e4;save();if(!on)play();go(5)}});
+$('#fq').oninput=e=>{const f=x2f(+e.target.value);$('#hz').textContent=f;
+ if(tone)tone.p.setTargetAtTime(f,ac.currentTime,.03);else if(on)prev(S.kind,f)};
+$('#fok').onclick=()=>{S.f=x2f(+$('#fq').value);S.notch=true;save();unprev();setNotch();$('#s3 .after').hidden=false};
+$('#fskip').onclick=()=>{S.f=0;save();setNotch();go(S.done?5:4)};
+$('#vol').oninput=e=>{S.vol=e.target.value/100;save();if(on)master.gain.setTargetAtTime(S.vol,ac.currentTime,.1)};
+$('#nt').onclick=()=>{S.notch=!S.notch;save();setNotch();ui()};
+$('#re').onclick=()=>{if(S.kind<0||S.kind==4)S.kind=0;if(!on)play();go(3)};
+$('#bt').onclick=()=>{br=br?0:Date.now();document.body.classList.toggle('breath',!!br);if(br&&!on)play();ui()};
+$('#reset').onclick=()=>{stop();br=0;document.body.classList.remove('breath');S=JSON.parse(JSON.stringify(D0));save();ui();go(0)};
+ui();go(S.done?5:0);
+}
+</script>
+</body></html>

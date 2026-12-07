@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">고요</string>
+    <string name="playing">소리가 흐르고 있습니다</string>
+</resources>
