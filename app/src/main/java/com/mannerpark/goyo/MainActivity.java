@@ -67,6 +67,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> setRemind(hour));
         }
 
+        /** 다음 알림에 띄울 문구(오늘 밤의 한 걸음). 비어 있으면 기본 문구를 쓴다. */
+        @JavascriptInterface
+        public void note(String text) {
+            getSharedPreferences(ReminderReceiver.PREF, 0).edit()
+                    .putString("note", text == null ? "" : text).apply();
+        }
+
         /** 무료로 쓸 수 있는 남은 밤 수. 알림 문구에 쓴다. */
         @JavascriptInterface
         public void left(int nights) {

@@ -23,7 +23,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         int hour = p.getInt("hour", -1);
         if (hour < 0) return;
         if (ACTION.equals(i.getAction()) && !SoundService.running) {
-            show(c, p.getInt("left", 0));
+            show(c, p.getInt("left", 0), p.getString("note", ""));
         }
         schedule(c, hour); // 다음 날 것을 다시 건다 (폰을 껐다 켠 뒤에도)
     }
@@ -51,12 +51,12 @@ public class ReminderReceiver extends BroadcastReceiver {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static void show(Context c, int left) {
+    private static void show(Context c, int left, String note) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(
                 CH, c.getString(R.string.remind_channel), NotificationManager.IMPORTANCE_DEFAULT));
-        String text = left > 0
-                ? c.getString(R.string.remind_left, left)
+        String text = note != null && !note.isEmpty() ? note
+                : left > 0 ? c.getString(R.string.remind_left, left)
                 : c.getString(R.string.remind_text);
         PendingIntent open = PendingIntent.getActivity(
                 c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);

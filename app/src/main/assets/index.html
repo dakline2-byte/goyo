@@ -125,21 +125,24 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cel);margin:0}
 .sw{display:flex;justify-content:space-between;align-items:center;gap:12px}.sw button{flex:none;min-width:84px}
 .bars{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:14px}
 .bars i{flex:1;background:var(--cel);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
-summary{cursor:pointer;min-height:44px;font:600 1.15em "Noto Serif KR",serif;display:flex;align-items:center}
+summary{cursor:pointer;min-height:52px;display:flex;align-items:center;border-top:1px solid var(--line)}#kn p{margin:0 0 14px;color:var(--mut)}
+.step{border-top:0;background:var(--bg2);border-radius:16px;padding:18px;margin-bottom:6px}.step h2{margin:2px 0 8px}
 #rem{font:600 1.3em "Noto Serif KR",serif;white-space:nowrap}
 </style>
 <section id="s6" hidden>
  <p class="mut" style="text-align:center;margin:14px 0" data-t="hint"></p>
+ <div class="card step"><p class="mut" id="sth" style="margin:0"></p><h2 id="stt"></h2><p id="stx" style="margin:0 0 12px"></p><button id="sta" hidden></button></div>
  <div class="card"><h2 data-t="scene"></h2><div class="row" id="scn"></div></div>
  <div class="card"><h2 data-t="vol"></h2><input type="range" id="vol" min="0" max="100" aria-label="volume"><p class="mut" data-t="tip"></p></div>
  <div class="card"><div class="sw"><h2 data-t="timer" style="margin:0"></h2><span id="rem"></span></div><div class="row" id="tm" style="margin-top:12px"></div></div>
+ <div class="card"><h2 data-t="log"></h2><div class="row" id="lg"></div><p class="cm" id="pr" style="margin:16px 0 0"></p><div class="bars" id="bars"></div><p class="mut" data-t="logh"></p></div>
  <div class="card"><h2 data-t="more" style="margin:0"></h2></div>
   <div class="card"><h2 data-t="mix"></h2><div class="mx" id="mx"></div></div>
   <div class="card"><div class="sw"><h2 data-t="notch" style="margin:0"></h2><button id="nt"></button></div>
    <p class="mut" id="nd"></p><button id="re" data-t="re" style="min-height:44px"></button></div>
   <div class="card"><div class="sw"><h2 data-t="rem" style="margin:0"></h2><button id="rt"></button></div><p class="mut" id="rd"></p></div>
   <div class="card"><div class="sw"><h2 data-t="breath" style="margin:0"></h2><button id="bt"></button></div></div>
-  <div class="card"><h2 data-t="log"></h2><div class="row" id="lg"></div><div class="bars" id="bars"></div><p class="mut" data-t="logh"></p></div>
+ <div class="card"><h2 data-t="knH"></h2><div id="kn"></div></div>
  <div class="card"><p class="mut" data-t="disc"></p><div class="row langs" style="margin:14px 0"></div>
   <button id="reset" data-t="reset" style="min-height:44px"></button>
   <p class="mut" style="text-align:center;margin-top:28px">Directed by 매너박</p></div>
@@ -261,7 +264,66 @@ rcy:'到那个时候,我会轻轻地来。',rcn:'好的。需要时随时可以�
 rem:'睡前提醒',rd:'{t}提醒您。',onote:'头三个晚上,所有功能请随意使用。现在是试用期,之后也免费。'}};
 for(const k in Z)Object.assign(T[k],Z[k]);
 const HOURS=[21,22,23,0],hasApp=!!window.GoyoApp;
+const tonight=()=>day(new Date(Date.now()-432e5)),stepNo=()=>{const i=S.nights.indexOf(tonight());return i>=0?i+1:S.nights.length+1};let knL='';
 function remind(v){S.rem=v;save();try{window.GoyoApp&&window.GoyoApp.remind(v?HOURS[S.bed<0?1:S.bed]:-1)}catch(e){}}
+const W={
+ko:{stH:'오늘 밤의 한 걸음',stEnd:'일곱 걸음을 모두 걸으셨습니다. 이제 편하신 대로 쓰시면 됩니다.',st:[
+['숨 고르기','달이 커질 때 들이쉬고, 작아질 때 내쉬어 보세요. 다섯 번이면 충분합니다.'],
+['소리 크기 맞추기','귀의 소리가 살짝 들릴 만큼만 고요를 낮춰 보세요. 다 덮어 버리지 않는 편이 귀가 익숙해지는 데 좋다고 알려져 있습니다.'],
+['잠자리 준비','잠들기 전에 꺼짐 예약을 맞춰 두세요. 소리는 알아서 잦아듭니다.'],
+['낮에도 곁에 두기','너무 조용한 방에서는 귀의 소리가 더 크게 느껴집니다. 낮에도 고요를 작게 틀어 두어 보세요.'],
+['오늘의 높이 찾기','귀의 소리는 날마다 조금씩 달라집니다. 오늘의 높이를 다시 찾아 맞춰 보세요.'],
+['힘 빼기','어깨와 목, 턱에 힘이 들어가 있지 않은지 살펴보세요. 천천히 힘을 빼고 소리를 들어 보세요.'],
+['돌아보기','지난 며칠의 기록을 살펴보세요. 편안했던 날에 무엇이 달랐는지 떠올려 보시면 좋습니다.']],
+knH:'알아 두면 편해지는 이야기',kn:[
+['왜 조용할 때 더 크게 들릴까요?','주변 소리가 줄어들면 귀의 소리만 남아 더 도드라집니다. 그래서 아주 조용한 곳보다 잔잔한 소리가 있는 곳이 편합니다.'],
+['왜 조금 작게 틀라고 하나요?','귀의 소리를 완전히 덮기보다 살짝 들리게 두면, 그 소리에 익숙해지는 데 도움이 된다고 알려져 있습니다.'],
+['병원에 가야 할 때는 언제인가요?','갑자기 한쪽 귀가 안 들릴 때, 맥박처럼 뛰는 소리가 날 때, 어지럼이 함께 올 때는 바로 이비인후과를 찾아 주세요. 처음 이명이 생겼다면 청력 검사도 한 번 받아 보시길 권합니다.'],
+['잠자리에서는 어떻게 쓰나요?','휴대폰을 머리맡에 두고 작게 틀어 두세요. 꺼짐 예약을 해 두면 잠든 뒤에 소리가 저절로 꺼집니다.']],
+pr0:'오늘의 귀 상태를 눌러 두시면 변화를 보여 드립니다.',pr1:'지난주보다 편안한 날이 {n}일 늘었습니다.',pr2:'최근 7일 가운데 편안한 날: {n}일',nt1:'오늘 밤의 한 걸음: {s}.',nt2:'무료로 쓰는 밤이 {n}번 남았습니다.'},
+en:{stH:'Tonight\'s one step',stEnd:'You have walked all seven steps. From here, use Goyo however feels right.',st:[
+['Settle your breath','Breathe in as the moon grows and out as it shrinks. Five breaths are enough.'],
+['Set the level','Lower Goyo until the sound in your ears is just barely audible. Not covering it completely is known to help the ears get used to it.'],
+['Prepare for bed','Set the sleep timer before you lie down. The sound will fade by itself.'],
+['Keep it near by day','In a very quiet room the sound in your ears feels louder. Try leaving Goyo on softly during the day too.'],
+['Find today\'s pitch','The sound in your ears shifts a little from day to day. Find today\'s pitch and fit the sound again.'],
+['Let go of tension','Check whether your shoulders, neck or jaw are tight. Slowly release them and listen.'],
+['Look back','Look over your record of the past days. Think about what was different on the calmer ones.']],
+knH:'Good to know',kn:[
+['Why is it louder when it is quiet?','When the sounds around you fade, only the sound in your ears is left, so it stands out. A place with a gentle sound is easier than complete silence.'],
+['Why play it a little quieter?','Leaving the sound in your ears faintly audible, rather than covering it completely, is known to help you get used to it.'],
+['When should I see a doctor?','See an ear doctor right away if hearing in one ear drops suddenly, if the sound beats like a pulse, or if dizziness comes with it. If tinnitus is new for you, a hearing test is also worth having.'],
+['How do I use it in bed?','Leave the phone by your pillow and play it softly. With the sleep timer set, the sound turns off after you fall asleep.']],
+pr0:'Mark how your ears were today and Goyo will show you the change.',pr1:'{n} more calm days than last week.',pr2:'Calm days in the last 7: {n}',nt1:'Tonight\'s one step: {s}.',nt2:'Free nights left: {n}.'},
+ja:{stH:'今夜のひと足',stEnd:'七つの歩みをすべて終えられました。これからはお好きなようにお使いください。',st:[
+['呼吸をととのえる','月が大きくなるときに吸い、小さくなるときに吐いてみてください。五回で十分です。'],
+['音の大きさを合わせる','耳の音がかすかに聞こえるくらいまで、ゴヨの音を下げてみてください。すっかり覆ってしまわないほうが、耳が慣れるのに良いと言われています。'],
+['寝る支度','眠る前におやすみタイマーを合わせておきましょう。音はひとりでに静まります。'],
+['昼間もそばに','静かすぎる部屋では、耳の音がより大きく感じられます。昼間もゴヨを小さく流してみてください。'],
+['今日の高さを探す','耳の音は日によって少しずつ変わります。今日の高さを探して、合わせなおしてみてください。'],
+['力を抜く','肩や首、あごに力が入っていないか確かめてください。ゆっくり力を抜いて、音を聞いてみましょう。'],
+['ふりかえる','ここ数日の記録を見てみましょう。穏やかだった日に何が違ったか、思い出してみてください。']],
+knH:'知っておくと楽になる話',kn:[
+['なぜ静かなときほど大きく聞こえるのですか?','まわりの音が減ると耳の音だけが残り、目立つようになります。まったくの静けさより、やさしい音のある場所のほうが楽です。'],
+['なぜ少し小さめに流すのですか?','耳の音をすっかり覆うより、かすかに聞こえるくらいにしておくほうが、その音に慣れる助けになると言われています。'],
+['どんなときに受診すべきですか?','急に片方の耳が聞こえなくなったとき、脈のように打つ音がするとき、めまいを伴うときは、すぐに耳鼻科を受診してください。初めて耳鳴りが出た方は、聴力検査も一度受けることをおすすめします。'],
+['寝るときはどう使いますか?','スマートフォンを枕元に置き、小さく流してください。おやすみタイマーを合わせておけば、眠ったあとに音がひとりでに消えます。']],
+pr0:'今日の耳のようすを押しておくと、変化をお見せします。',pr1:'先週より穏やかな日が{n}日増えました。',pr2:'この7日間の穏やかな日:{n}日',nt1:'今夜のひと足:{s}。',nt2:'無料でお使いいただける夜はあと{n}回です。'},
+zh:{stH:'今晚的一小步',stEnd:'七步都走完了。今后请按自己舒服的方式使用。',st:[
+['调匀呼吸','月亮变大时吸气,变小时呼气。五次就够了。'],
+['调好音量','把静谧的声音调低到刚好还能听见耳朵里的声音。不把它完全盖住,据说更有助于耳朵慢慢习惯。'],
+['准备入睡','睡前先设好定时关闭。声音会自己慢慢停下。'],
+['白天也放在身边','在太安静的房间里,耳朵里的声音会显得更大。白天也可以小声开着静谧。'],
+['找今天的音高','耳朵里的声音每天都会有一点变化。重新找一下今天的音高,再贴合一次。'],
+['放松','看看肩膀、脖子和下巴有没有绷紧。慢慢放松,再听听声音。'],
+['回头看看','看看这几天的记录。想一想比较安宁的那几天有什么不同。']],
+knH:'知道了会更安心',kn:[
+['为什么越安静越响?','周围的声音少了,就只剩下耳朵里的声音,所以更明显。比起完全的寂静,有一点轻柔声音的地方更舒服。'],
+['为什么要开得小一点?','不把耳朵里的声音完全盖住,让它隐约还能听见,据说有助于慢慢习惯它。'],
+['什么时候该去医院?','一侧耳朵突然听不见、声音像脉搏一样跳动、或伴有头晕时,请立即去耳鼻喉科。第一次出现耳鸣的话,也建议做一次听力检查。'],
+['睡觉时怎么用?','把手机放在枕边,小声播放。设好定时关闭,睡着后声音会自己停下。']],
+pr0:'点一下今天耳朵的感觉,静谧会把变化显示给您。',pr1:'比上周多了{n}个安宁的日子。',pr2:'最近7天里安宁的日子:{n}天',nt1:'今晚的一小步:{s}。',nt2:'免费使用的夜晚还剩{n}次。'}};
+for(const k in W)Object.assign(T[k],W[k]);
 const D0={lang:'ko',age:-1,bed:-1,rem:false,nights:[],dur:-1,hard:-1,like:-1,kind:-1,f:0,when:-1,mix:[0,0,0,0,0,.6,.5],vol:.6,notch:true,log:{},done:false};
 let S=JSON.parse(JSON.stringify(D0));
 try{Object.assign(S,JSON.parse(localStorage.getItem('goyo')||'{}'))}catch(e){}
@@ -304,7 +366,7 @@ function strike(){const N=[196,220,261.63,293.66,329.63,392,440],f=N[Math.random
  [[1,1],[1.003,.6],[2.76,.3],[5.4,.1]].forEach(([m,v])=>{const o=ac.createOscillator(),g=gn(0),e=now+d/(m>2?2:1);
   o.frequency.value=f*m;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(v*.3,now+.03);g.gain.exponentialRampToValueAtTime(.0001,e);
   chain(o,g,G[5]);o.start(now);o.stop(e+.1)})}
-function play(){boot();ac.resume();on=true;napp(true);if(S.done){const k=day(new Date(Date.now()-432e5));if(!S.nights.includes(k)){S.nights.push(k);save()}try{window.GoyoApp&&window.GoyoApp.left(Math.max(0,3-S.nights.length))}catch(e){}}master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(S.vol,ac.currentTime,.8);document.body.classList.add('on');ui()}
+function play(){boot();ac.resume();on=true;napp(true);if(S.done){const k=tonight();if(!S.nights.includes(k)){S.nights.push(k);save()}try{window.GoyoApp&&window.GoyoApp.left(Math.max(0,3-S.nights.length))}catch(e){}}master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(S.vol,ac.currentTime,.8);document.body.classList.add('on');ui()}
 function stop(fade){if(!ac)return;on=false;napp(false);endT=0;unprev();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,fade||.4);document.body.classList.remove('on');ui()}
 function prev(kind,f){unprev();if(!ac)return;const g=gn(0),ns=[];let p;g.connect(master);
  if(kind==2){const s=src(wb),b=bq('bandpass',f,5);chain(s,b,g);ns.push(s);p=b.frequency;g.gain.setTargetAtTime(.6,ac.currentTime,.2)}
@@ -346,6 +408,13 @@ function ui(){
  {const L=t('lb'),row=(i,v)=>v?'<li><span class="mut">'+L[i]+'</span><br>'+v+'</li>':'';
  $('#sl').innerHTML=row(0,t('aA')[S.dur])+row(1,t('a2')[S.kind])+row(2,S.f>0?S.f+' Hz':'')+row(3,t('a4')[S.when])+row(4,t('aB')[S.hard])+row(5,t('aC')[S.like])}
  $('#c2p').hidden=S.kind!=4;
+ {const n=stepNo(),st=t('st'),a=n<=7?{1:'breath',3:'timer',5:'re'}[n]:'';
+ $('#sth').textContent=t('stH')+(n<=7?' · '+n+' / 7':'');$('#stt').textContent=n<=7?st[n-1][0]:'';$('#stx').textContent=n<=7?st[n-1][1]:t('stEnd');
+ $('#sta').hidden=!a;$('#sta').dataset.a=a||'';$('#sta').textContent=a=='breath'?t('breath'):a=='timer'?t('timer')+' '+t('tm')[1]:a?t('re'):'';
+ const cnt=(f,e)=>{let c=0,any=0;for(let i=f;i<e;i++){const d=new Date();d.setDate(d.getDate()-i);const v=S.log[day(d)];if(v){any++;if(v<=2)c++}}return[c,any]},[c1,a1]=cnt(0,7),[c0,a0]=cnt(7,14);
+ $('#pr').textContent=!a1?t('pr0'):a0&&c1>c0?t('pr1').replace('{n}',c1-c0):t('pr2').replace('{n}',c1);
+ if(knL!=S.lang){knL=S.lang;$('#kn').innerHTML=t('kn').map(x=>'<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>').join('')}
+ if(S.done){const m=S.nights.length+1,left=Math.max(0,3-S.nights.length);try{window.GoyoApp&&window.GoyoApp.note(m<=7?t('nt1').replace('{s}',st[m-1][0])+(left>0?' '+t('nt2').replace('{n}',left):''):'')}catch(e){}}}
  $('#ol').innerHTML=[S.f>0?t('ol')[0].replace('{f}',S.f):t('ol0'),...t('ol').slice(1)].map(x=>'<li>'+x+'</li>').join('');
  if(!br)$('#state').textContent=scr==6?t(on?'onS':'offS'):'';
  opts($('#scn'),t('scenes'),SCN.findIndex(m=>m.join()==S.mix.join()),i=>{S.mix=SCN[i].slice();setMix();save();ui();if(!on)play()});
@@ -368,6 +437,7 @@ $('#dgo').onclick=()=>{onb=false;setMix();if(!on)play();master.gain.setTargetAtT
 const felt=y=>{$('#dc').textContent=t(y?'d3y':'d3n');$('#d3').hidden=false};
 const rans=y=>{remind(!!y);$('#rc').textContent=t(y?(hasApp?'rcy':'rcw'):'rcn');$('#r2').hidden=false};
 $('#ry').onclick=()=>rans(1);$('#rn').onclick=()=>rans(0);$('#rt').onclick=()=>{remind(!S.rem);ui()};
+$('#sta').onclick=()=>{const a=$('#sta').dataset.a;if(a=='breath'){if(!br)$('#bt').click()}else if(a=='timer')$('#tm').children[1].click();else if(a)$('#re').click()};
 $('#dy').onclick=()=>felt(1);$('#dn').onclick=()=>felt(0);
 $('#ob').onclick=()=>{S.done=true;if(S.when==0&&on)endT=Date.now()+30*6e4;save();if(!on)play();go(6)};
 $('#fq').oninput=e=>{const f=x2f(+e.target.value);$('#hz').textContent=f;
