@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">고요</string>
     <string name="playing">소리가 흐르고 있습니다</string>
+    <string name="remind_channel">잠자리 알림</string>
+    <string name="remind_text">오늘 밤도 고요가 기다리고 있습니다.</string>
+    <string name="remind_left">오늘 밤도 고요가 기다리고 있습니다. 무료로 쓰는 밤이 %1$d번 남았습니다.</string>
 </resources>

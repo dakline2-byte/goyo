@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">静谧</string>
     <string name="playing">声音正在流淌</string>
+    <string name="remind_channel">睡前提醒</string>
+    <string name="remind_text">今晚静谧也在等您。</string>
+    <string name="remind_left">今晚静谧也在等您。免费使用的夜晚还剩%1$d次。</string>
 </resources>

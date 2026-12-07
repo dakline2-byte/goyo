@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">Goyo</string>
     <string name="playing">The sound is flowing</string>
+    <string name="remind_channel">Bedtime reminder</string>
+    <string name="remind_text">Goyo is waiting for you tonight.</string>
+    <string name="remind_left">Goyo is waiting for you tonight. Free nights left: %1$d</string>
 </resources>

@@ -14,11 +14,13 @@ import android.os.PowerManager;
 /** 화면이 꺼져도 소리가 이어지도록 앱을 깨워 두는 서비스. */
 public class SoundService extends Service {
     private static final String CH = "goyo_play";
+    static volatile boolean running;
     private PowerManager.WakeLock lock;
 
     @Override
     public void onCreate() {
         super.onCreate();
+        running = true;
         NotificationChannel c = new NotificationChannel(
                 CH, getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW);
         getSystemService(NotificationManager.class).createNotificationChannel(c);
@@ -48,6 +50,7 @@ public class SoundService extends Service {
 
     @Override
     public void onDestroy() {
+        running = false;
         if (lock != null && lock.isHeld()) lock.release();
         super.onDestroy();
     }

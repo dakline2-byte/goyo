@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">ゴヨ</string>
     <string name="playing">音が流れています</string>
+    <string name="remind_channel">おやすみ前のお知らせ</string>
+    <string name="remind_text">今夜もゴヨがお待ちしています。</string>
+    <string name="remind_left">今夜もゴヨがお待ちしています。無料でお使いいただける夜はあと%1$d回です。</string>
 </resources>

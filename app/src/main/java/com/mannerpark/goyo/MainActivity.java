@@ -60,6 +60,33 @@ public class MainActivity extends Activity {
         public void playing(final boolean on) {
             runOnUiThread(() -> setPlaying(on));
         }
+
+        /** 잠자리 알림 시각(0~23시). -1이면 알림을 끈다. */
+        @JavascriptInterface
+        public void remind(final int hour) {
+            runOnUiThread(() -> setRemind(hour));
+        }
+
+        /** 무료로 쓸 수 있는 남은 밤 수. 알림 문구에 쓴다. */
+        @JavascriptInterface
+        public void left(int nights) {
+            getSharedPreferences(ReminderReceiver.PREF, 0).edit().putInt("left", nights).apply();
+        }
+    }
+
+    private void setRemind(int hour) {
+        getSharedPreferences(ReminderReceiver.PREF, 0).edit().putInt("hour", hour).apply();
+        if (hour < 0) {
+            ReminderReceiver.cancel(this);
+            return;
+        }
+        // 본인이 "알려 주세요"를 누른 바로 이 자리에서만 허용을 묻는다
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
+        ReminderReceiver.schedule(this, hour);
     }
 
     private void setPlaying(boolean on) {
@@ -67,11 +94,6 @@ public class MainActivity extends Activity {
         playing = on;
         Intent i = new Intent(this, SoundService.class);
         if (on) {
-            if (Build.VERSION.SDK_INT >= 33
-                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-                    != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
-            }
             startForegroundService(i);
         } else {
             stopService(i);

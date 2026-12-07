@@ -79,6 +79,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cel);margin:0}
  <p class="q" data-t="qC"></p><div class="opts" id="oC"></div>
  <div hidden class="after"><p class="cm" data-t="cC"></p><button class="go nx" data-t="next"></button></div>
 </section>
+<section class="scr" id="sD" hidden>
+ <p class="q" data-t="qD"></p><div class="opts" id="oD"></div>
+ <div hidden class="after"><p class="cm" id="rq"></p>
+  <div class="row"><button id="ry" data-t="ry"></button><button id="rn" data-t="rn"></button></div>
+  <div id="r2" hidden><p class="cm" id="rc"></p><button class="go nx" data-t="next"></button></div></div>
+</section>
 <section class="scr" id="sS" hidden>
  <p class="q" data-t="sm1"></p><ul id="sl" class="ck"></ul>
  <p class="cm" data-t="sm2"></p><button class="go nx" data-t="next"></button>
@@ -131,6 +137,7 @@ summary{cursor:pointer;min-height:44px;font:600 1.15em "Noto Serif KR",serif;dis
   <div class="card"><h2 data-t="mix"></h2><div class="mx" id="mx"></div></div>
   <div class="card"><div class="sw"><h2 data-t="notch" style="margin:0"></h2><button id="nt"></button></div>
    <p class="mut" id="nd"></p><button id="re" data-t="re" style="min-height:44px"></button></div>
+  <div class="card"><div class="sw"><h2 data-t="rem" style="margin:0"></h2><button id="rt"></button></div><p class="mut" id="rd"></p></div>
   <div class="card"><div class="sw"><h2 data-t="breath" style="margin:0"></h2><button id="bt"></button></div></div>
   <div class="card"><h2 data-t="log"></h2><div class="row" id="lg"></div><div class="bars" id="bars"></div><p class="mut" data-t="logh"></p></div>
  <div class="card"><p class="mut" data-t="disc"></p><div class="row langs" style="margin:14px 0"></div>
@@ -239,7 +246,23 @@ qB:'因为它,您最难受的是什么?',aB:['很难入睡','不容易专心','�
 qC:'什么声音让您安心?',aC:['雨声','流水声','海浪声','轻柔的钟声'],cC:'我会把这个声音放在正中间。',
 sm1:'已按您说的做好了声音',sm2:'现在亲耳听一听吗?',lb:['相伴的时间','耳朵里的声音','音高','难受的时候','最难受的事','留在身边的声音']}};
 for(const k in Y)Object.assign(T[k],Y[k]);
-const D0={lang:'ko',age:-1,dur:-1,hard:-1,like:-1,kind:-1,f:0,when:-1,mix:[0,0,0,0,0,.6,.5],vol:.6,notch:true,log:{},done:false};
+const Z={
+ko:{qD:'보통 몇 시쯤 잠자리에 드시나요?',aD:['밤 9시쯤','밤 10시쯤','밤 11시쯤','자정 무렵'],rq:'{t}, 고요가 먼저 찾아뵐까요?',ry:'네, 알려 주세요',rn:'괜찮아요',
+rcy:'그 시간에 조용히 찾아뵙겠습니다.',rcn:'알겠습니다. 필요하실 때 언제든 켜실 수 있습니다.',rcw:'앱에서는 그 시간에 알려 드립니다. 지금 이 화면은 미리보기라 알림이 울리지 않습니다.',
+rem:'잠자리 알림',rd:'{t}에 알려 드립니다.',onote:'앞으로 세 밤은 모든 기능을 편히 쓰세요. 지금은 시험 기간이라 그 뒤에도 무료입니다.'},
+en:{qD:'Around what time do you usually go to bed?',aD:['Around 9 pm','Around 10 pm','Around 11 pm','Around midnight'],rq:'{t} — shall Goyo come to you first?',ry:'Yes, remind me',rn:'No, thank you',
+rcy:'I will come quietly at that time.',rcn:'Understood. You can turn it on whenever you like.',rcw:'In the app you will be reminded at that time. This screen is a preview, so no reminder will sound.',
+rem:'Bedtime reminder',rd:'You will be reminded {t}.',onote:'Use everything freely for your first three nights. During the test period it stays free after that too.'},
+ja:{qD:'ふだん何時ごろお休みになりますか?',aD:['夜9時ごろ','夜10時ごろ','夜11時ごろ','夜中の12時ごろ'],rq:'{t}、ゴヨのほうからお伺いしましょうか?',ry:'はい、お願いします',rn:'けっこうです',
+rcy:'その時間に、そっとお伺いします。',rcn:'承知しました。いつでもオンにできます。',rcw:'アプリではその時間にお知らせします。この画面はプレビューのため、お知らせは鳴りません。',
+rem:'おやすみ前のお知らせ',rd:'{t}にお知らせします。',onote:'最初の三晩は、すべての機能をご自由にお使いください。いまは試用期間のため、その後も無料です。'},
+zh:{qD:'您平时大约几点睡觉?',aD:['晚上9点左右','晚上10点左右','晚上11点左右','半夜12点左右'],rq:'{t},让静谧先来找您好吗?',ry:'好的,请提醒我',rn:'不用了',
+rcy:'到那个时候,我会轻轻地来。',rcn:'好的。需要时随时可以打开。',rcw:'在应用里会在那个时间提醒您。现在这个画面是预览,不会响起提醒。',
+rem:'睡前提醒',rd:'{t}提醒您。',onote:'头三个晚上,所有功能请随意使用。现在是试用期,之后也免费。'}};
+for(const k in Z)Object.assign(T[k],Z[k]);
+const HOURS=[21,22,23,0],hasApp=!!window.GoyoApp;
+function remind(v){S.rem=v;save();try{window.GoyoApp&&window.GoyoApp.remind(v?HOURS[S.bed<0?1:S.bed]:-1)}catch(e){}}
+const D0={lang:'ko',age:-1,bed:-1,rem:false,nights:[],dur:-1,hard:-1,like:-1,kind:-1,f:0,when:-1,mix:[0,0,0,0,0,.6,.5],vol:.6,notch:true,log:{},done:false};
 let S=JSON.parse(JSON.stringify(D0));
 try{Object.assign(S,JSON.parse(localStorage.getItem('goyo')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('goyo',JSON.stringify(S))}catch(e){}};
@@ -281,7 +304,7 @@ function strike(){const N=[196,220,261.63,293.66,329.63,392,440],f=N[Math.random
  [[1,1],[1.003,.6],[2.76,.3],[5.4,.1]].forEach(([m,v])=>{const o=ac.createOscillator(),g=gn(0),e=now+d/(m>2?2:1);
   o.frequency.value=f*m;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(v*.3,now+.03);g.gain.exponentialRampToValueAtTime(.0001,e);
   chain(o,g,G[5]);o.start(now);o.stop(e+.1)})}
-function play(){boot();ac.resume();on=true;napp(true);master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(S.vol,ac.currentTime,.8);document.body.classList.add('on');ui()}
+function play(){boot();ac.resume();on=true;napp(true);if(S.done){const k=day(new Date(Date.now()-432e5));if(!S.nights.includes(k)){S.nights.push(k);save()}try{window.GoyoApp&&window.GoyoApp.left(Math.max(0,3-S.nights.length))}catch(e){}}master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(S.vol,ac.currentTime,.8);document.body.classList.add('on');ui()}
 function stop(fade){if(!ac)return;on=false;napp(false);endT=0;unprev();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,fade||.4);document.body.classList.remove('on');ui()}
 function prev(kind,f){unprev();if(!ac)return;const g=gn(0),ns=[];let p;g.connect(master);
  if(kind==2){const s=src(wb),b=bq('bandpass',f,5);chain(s,b,g);ns.push(s);p=b.frequency;g.gain.setTargetAtTime(.6,ac.currentTime,.2)}
@@ -307,7 +330,7 @@ function go(n){scr=n;$$('.scr,#s6').forEach(e=>e.hidden=e.id!='s'+n);if(n!=2)unp
  if(n==2){const f=S.f||DEF[S.kind];$('#fq').value=f2x(f);$('#hz').textContent=f;$('#s2 .after').hidden=true;if(on)prev(S.kind,f)}
  if(n==4){$('#dgo').hidden=false;$('#d2').hidden=$('#d3').hidden=true;$('#dq').textContent=t('d1')}
  if(on&&ac)master.gain.setTargetAtTime(n==4?S.vol*.04:S.vol,ac.currentTime,1);
- if(n>=5||n=='S')ui();const pi=['A',1,2,3,'B','C'].indexOf(n);$('#pg').textContent=pi<0?'':(pi+1)+' / 6';window.scrollTo(0,0)}
+ if(n>=5||n=='S')ui();const pi=['A',1,2,3,'B','C','D'].indexOf(n);$('#pg').textContent=pi<0?'':(pi+1)+' / 7';if(n=='D')$('#r2').hidden=true;window.scrollTo(0,0)}
 function opts(el,arr,sel,cb){el.innerHTML=arr.map((a,i)=>`<button class="${i==sel?'sel':''}">${a}</button>`).join('');
  [...el.children].forEach((b,i)=>b.onclick=()=>cb(i))}
 function ui(){
@@ -317,7 +340,9 @@ function ui(){
  const ans=(id,arr,key,then)=>opts($(id),t(arr),S[key],i=>{S[key]=i;save();then&&then(i);ui();$(id).parentNode.querySelector('.after').hidden=false});
  ans('#o2','a2','kind',i=>{S.f=0;if(on){prev(i,DEF[i]);const me=tone;setTimeout(()=>{if(tone==me)unprev()},4000)}});
  const pick=()=>{const h=new Date().getHours(),m=SCN[S.when==0?3:h>=5&&h<9?0:h<17?1:h<21?2:3].slice(),k=[0,1,2,5][S.like];if(k!==undefined)m[k]=Math.max(m[k],.6);S.mix=m;setMix()};
- ans('#o4','a4','when',pick);ans('#oA','aA','dur');ans('#oB','aB','hard');ans('#oC','aC','like',pick);
+ ans('#o4','a4','when',pick);ans('#oA','aA','dur');ans('#oB','aB','hard');ans('#oC','aC','like',pick);ans('#oD','aD','bed',()=>{if(S.rem)remind(true)});
+ $('#rq').textContent=S.bed<0?'':t('rq').replace('{t}',t('aD')[S.bed]);
+ $('#rt').textContent=t(S.rem?'onB':'offB');$('#rt').classList.toggle('sel',S.rem);$('#rd').textContent=S.rem?t('rd').replace('{t}',t('aD')[S.bed<0?1:S.bed]):'';
  {const L=t('lb'),row=(i,v)=>v?'<li><span class="mut">'+L[i]+'</span><br>'+v+'</li>':'';
  $('#sl').innerHTML=row(0,t('aA')[S.dur])+row(1,t('a2')[S.kind])+row(2,S.f>0?S.f+' Hz':'')+row(3,t('a4')[S.when])+row(4,t('aB')[S.hard])+row(5,t('aC')[S.like])}
  $('#c2p').hidden=S.kind!=4;
@@ -337,10 +362,12 @@ function ui(){
 $('#moon').onclick=()=>on?stop():play();
 $('#start').onclick=()=>{play();go('A')};
 $$('.nx').forEach(b=>b.onclick=()=>{
- if(scr==1)go(S.kind==4?3:2);else if(scr==2)go(S.done?6:3);else go({A:1,3:'B',B:'C',C:'S',S:4,4:5}[scr])});
+ if(scr==1)go(S.kind==4?3:2);else if(scr==2)go(S.done?6:3);else go({A:1,3:'B',B:'C',C:'D',D:'S',S:4,4:5}[scr])});
 $('#dgo').onclick=()=>{onb=false;setMix();if(!on)play();master.gain.setTargetAtTime(S.vol,ac.currentTime,1.5);$('#dgo').hidden=true;$('#dq').textContent=t('d1c');
  setTimeout(()=>{if(scr==4)$('#d2').hidden=false},6000)};
 const felt=y=>{$('#dc').textContent=t(y?'d3y':'d3n');$('#d3').hidden=false};
+const rans=y=>{remind(!!y);$('#rc').textContent=t(y?(hasApp?'rcy':'rcw'):'rcn');$('#r2').hidden=false};
+$('#ry').onclick=()=>rans(1);$('#rn').onclick=()=>rans(0);$('#rt').onclick=()=>{remind(!S.rem);ui()};
 $('#dy').onclick=()=>felt(1);$('#dn').onclick=()=>felt(0);
 $('#ob').onclick=()=>{S.done=true;if(S.when==0&&on)endT=Date.now()+30*6e4;save();if(!on)play();go(6)};
 $('#fq').oninput=e=>{const f=x2f(+e.target.value);$('#hz').textContent=f;
