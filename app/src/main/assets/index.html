@@ -9,8 +9,7 @@
    LAYOUT: 한 줄 세로 흐름, 달 → 질문 또는 조절판 */
 :root{color-scheme:dark;--bg:#15181d;--bg2:#1e2329;--ink:#ece6d8;--mut:#aaa594;--cel:#9cc4b2;--line:#353c45}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-body.big{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.q{font-family:"Noto Serif KR",serif;font-weight:600;text-wrap:balance;margin:0}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--bg2);border-radius:14px;min-height:56px;padding:10px 18px}
@@ -56,32 +55,45 @@ button.go{background:var(--ink);color:#15181d;border-color:var(--ink);font-weigh
 .row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 auto;min-height:48px;padding:6px 14px}
 .cm{margin:20px 0 14px;padding-left:14px;border-left:2px solid var(--cel);font-family:"Noto Serif KR",serif}
 input[type=range]{width:100%;height:44px;accent-color:var(--cel);margin:0}
+#ol{list-style:none;padding:0;margin:0 0 18px}#ol li{padding:12px 0 12px 30px;border-bottom:1px solid var(--line);position:relative}
+#ol li::before{content:"";position:absolute;left:4px;top:1.25em;width:12px;height:12px;border-radius:50%;background:var(--cel)}
+.price{font:600 1.15em "Noto Serif KR",serif;text-align:center}
 .hz{font:600 2em "Noto Serif KR",serif;text-align:center;white-space:nowrap}
 </style>
 <div class="wrap">
 <section class="scr" id="s0">
- <p class="q" data-t="intro">소리를 켜고 편안히 앉아 주세요. 몇 가지만 여쭤볼게요.</p>
- <div class="row langs" style="margin-bottom:18px"></div>
- <button class="go" id="start" data-t="start">시작하기</button>
+ <p class="q" data-t="intro"></p><p data-t="intro2"></p>
+ <div class="row langs" style="margin:18px 0"></div>
+ <button class="go" id="start" data-t="start"></button>
 </section>
 <section class="scr" id="s1" hidden>
- <p class="q" data-t="q1"></p><div class="opts" id="o1"></div>
- <div hidden class="after"><p class="cm" data-t="c1"></p><button class="go nx" data-t="next"></button></div>
-</section>
-<section class="scr" id="s2" hidden>
  <p class="q" data-t="q2"></p><p class="mut" data-t="q2h"></p><div class="opts" id="o2"></div>
  <div hidden class="after"><p class="cm"><span data-t="c2"></span> <span id="c2p" data-t="c2p"></span></p><button class="go nx" data-t="next"></button></div>
 </section>
-<section class="scr" id="s3" hidden>
+<section class="scr" id="s2" hidden>
  <p class="q" data-t="q3"></p>
  <div class="hz"><span id="hz">6000</span> Hz</div>
  <input type="range" id="fq" min="0" max="100" step="0.5" aria-label="Hz">
  <div class="row" style="margin-top:12px"><button id="fok" class="sel" data-t="ok"></button><button id="fskip" data-t="skip"></button></div>
  <div hidden class="after"><p class="cm" data-t="c3"></p><button class="go nx" data-t="next"></button></div>
 </section>
-<section class="scr" id="s4" hidden>
+<section class="scr" id="s3" hidden>
  <p class="q" data-t="q4"></p><div class="opts" id="o4"></div>
- <div hidden class="after"><p class="cm" data-t="c4"></p><button class="go nx" data-t="enter"></button></div>
+ <div hidden class="after"><p class="cm" data-t="c4"></p><button class="go nx" data-t="next"></button></div>
+</section>
+<section class="scr" id="s4" hidden>
+ <p class="q" id="dq" data-t="d1"></p>
+ <button class="go" id="dgo" data-t="d1b"></button>
+ <div id="d2" hidden><p class="q" data-t="d2" style="margin-top:22px"></p>
+  <div class="row"><button id="dy" data-t="d2y"></button><button id="dn" data-t="d2n"></button></div></div>
+ <div id="d3" hidden><p class="cm" id="dc"></p><button class="go nx" data-t="next"></button></div>
+</section>
+<section class="scr" id="s5" hidden>
+ <p class="q" data-t="o1"></p>
+ <ul id="ol"></ul>
+ <p class="price" data-t="op"></p>
+ <button class="go" id="ob" data-t="ob"></button>
+ <p class="mut" data-t="onote" style="text-align:center"></p>
 </section>
 
 <style>
@@ -90,19 +102,21 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cel);margin:0}
 .sw{display:flex;justify-content:space-between;align-items:center;gap:12px}.sw button{flex:none;min-width:84px}
 .bars{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:14px}
 .bars i{flex:1;background:var(--cel);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+summary{cursor:pointer;min-height:44px;font:600 1.15em "Noto Serif KR",serif;display:flex;align-items:center}
 #rem{font:600 1.3em "Noto Serif KR",serif;white-space:nowrap}
 </style>
-<section id="s5" hidden>
+<section id="s6" hidden>
  <p class="mut" style="text-align:center;margin:14px 0" data-t="hint"></p>
  <div class="card"><h2 data-t="scene"></h2><div class="row" id="scn"></div></div>
- <div class="card"><h2 data-t="mix"></h2><div class="mx" id="mx"></div>
-  <div class="mx" style="margin-top:14px"><b data-t="vol"></b><input type="range" id="vol" min="0" max="100"></div>
-  <p class="mut" data-t="tip"></p></div>
- <div class="card"><div class="sw"><h2 data-t="notch" style="margin:0"></h2><button id="nt"></button></div>
-  <p class="mut" id="nd"></p><button id="re" data-t="re" style="min-height:44px"></button></div>
+ <div class="card"><h2 data-t="vol"></h2><input type="range" id="vol" min="0" max="100" aria-label="volume"><p class="mut" data-t="tip"></p></div>
  <div class="card"><div class="sw"><h2 data-t="timer" style="margin:0"></h2><span id="rem"></span></div><div class="row" id="tm" style="margin-top:12px"></div></div>
- <div class="card"><div class="sw"><h2 data-t="breath" style="margin:0"></h2><button id="bt"></button></div></div>
- <div class="card"><h2 data-t="log"></h2><div class="row" id="lg"></div><div class="bars" id="bars"></div><p class="mut" data-t="logh"></p></div>
+ <details class="card"><summary data-t="more"></summary>
+  <div class="card" style="border:0"><h2 data-t="mix"></h2><div class="mx" id="mx"></div></div>
+  <div class="card"><div class="sw"><h2 data-t="notch" style="margin:0"></h2><button id="nt"></button></div>
+   <p class="mut" id="nd"></p><button id="re" data-t="re" style="min-height:44px"></button></div>
+  <div class="card"><div class="sw"><h2 data-t="breath" style="margin:0"></h2><button id="bt"></button></div></div>
+  <div class="card" style="padding-bottom:0"><h2 data-t="log"></h2><div class="row" id="lg"></div><div class="bars" id="bars"></div><p class="mut" data-t="logh"></p></div>
+ </details>
  <div class="card"><p class="mut" data-t="disc"></p><div class="row langs" style="margin:14px 0"></div>
   <button id="reset" data-t="reset" style="min-height:44px"></button>
   <p class="mut" style="text-align:center;margin-top:28px">Directed by 매너박</p></div>
@@ -165,6 +179,28 @@ notch:'贴合我的声音',nd:'只把您耳鸣音高({f}Hz)附近空出来播放
 timer:'定时关闭',tm:['15分钟','30分钟','60分钟','一直开'],breath:'跟着月亮呼吸',bin:'吸气',bout:'慢慢呼气',
 log:'今天耳朵感觉怎么样?',logs:['很安宁','安宁','一般','有点吵','很吵'],logh:'最近7天 — 柱子越低,那天越安宁',
 disc:'静谧不是医疗器械,不能代替治疗。如果一侧耳朵突然听不见,或伴有头晕,请立即去耳鼻喉科就诊。',reset:'从头再来'}};
+const X={
+ko:{intro:'그 소리와 지내시느라 많이 힘드셨지요.',intro2:'소리를 켜고 편히 앉아 주세요. 세 가지만 여쭙고, 꼭 맞는 소리를 지어 드리겠습니다.',
+d1:'잠시 조용히, 귀에서 나는 소리에 귀 기울여 보세요.',d1b:'고요의 소리 얹기',d1c:'눈을 감고 가만히 들어 보세요.',d2:'귀의 소리가 조금 멀어졌나요?',d2y:'네, 한결 편해요',d2n:'잘 모르겠어요',
+d3y:'다행입니다. 이 소리를 늘 곁에 두겠습니다.',d3n:'괜찮습니다. 소리를 조금씩 바꿔 가며 맞는 자리를 함께 찾겠습니다.',
+o1:'이 소리를 매일 곁에 두세요',ol:['내 귀의 소리 높이({f}Hz)에 맞춘 소리','잠들 때까지 지켜 주는 꺼짐 예약','산사의 하루 네 풍경과 일곱 가지 소리','광고 없음 · 인터넷 없이도 재생'],ol0:'내 귀의 소리에 맞춰 가는 소리',
+op:'평생 이용권 9,900원 · 한 번만 결제, 구독 없음',ob:'무료로 시작하기',onote:'지금은 시험 기간이라 모든 기능이 무료로 열려 있습니다.',more:'자세히 맞추기'},
+en:{intro:'Living with that sound must have been hard.',intro2:'Turn your sound on and sit comfortably. I will ask three things, then shape a sound that fits you.',
+d1:'For a moment, quietly listen to the sound in your ears.',d1b:'Lay Goyo over it',d1c:'Close your eyes and simply listen.',d2:'Did the sound in your ears move a little farther away?',d2y:'Yes, it feels easier',d2n:'I am not sure',
+d3y:'I am glad. This sound will stay beside you.',d3n:'That is all right. We will adjust it little by little and find the right place together.',
+o1:'Keep this sound beside you every day',ol:['A sound fitted to your pitch ({f} Hz)','A sleep timer that stays until you drift off','Four temple scenes and seven sounds','No ads · plays without internet'],ol0:'A sound that learns to fit your ears',
+op:'Lifetime access · pay once, no subscription',ob:'Start for free',onote:'During the test period every feature is open for free.',more:'Fine tuning'},
+ja:{intro:'その音と過ごす毎日は、おつらかったでしょう。',intro2:'音を出して、楽にお座りください。三つだけお尋ねして、ぴったりの音をお作りします。',
+d1:'少しのあいだ静かに、耳の中の音に耳を澄ませてください。',d1b:'ゴヨの音を重ねる',d1c:'目を閉じて、そっと聞いてみてください。',d2:'耳の音が少し遠くなりましたか?',d2y:'はい、楽になりました',d2n:'よく分かりません',
+d3y:'よかったです。この音をいつもおそばに置きます。',d3n:'大丈夫です。少しずつ音を変えながら、合う場所を一緒に探しましょう。',
+o1:'この音を毎日おそばに',ol:['耳の音の高さ({f}Hz)に合わせた音','眠るまで見守るおやすみタイマー','山寺の一日の四つの風景と七つの音','広告なし・ネットがなくても再生'],ol0:'耳の音に合わせていく音',
+op:'生涯利用・一度きりのお支払い、定期課金なし',ob:'無料ではじめる',onote:'いまは試用期間のため、すべての機能を無料でお使いいただけます。',more:'くわしく調える'},
+zh:{intro:'和那个声音相伴的日子,一定很辛苦吧。',intro2:'请打开声音,舒服地坐好。我只问三件事,然后为您做一段合适的声音。',
+d1:'请安静片刻,听一听耳朵里的声音。',d1b:'叠上静谧的声音',d1c:'闭上眼睛,静静地听。',d2:'耳朵里的声音是不是远了一点?',d2y:'是的,舒服多了',d2n:'我不太确定',
+d3y:'太好了。这段声音会一直陪在您身边。',d3n:'没关系。我们一点一点调整,一起找到合适的位置。',
+o1:'让这段声音每天陪着您',ol:['贴合您耳鸣音高({f}Hz)的声音','陪您入睡的定时关闭','山寺一天的四种景色和七种声音','没有广告 · 不联网也能播放'],ol0:'慢慢贴合您耳朵的声音',
+op:'终身使用 · 只付一次,无需订阅',ob:'免费开始',onote:'现在是试用期,所有功能免费开放。',more:'细致调整'}};
+for(const k in X)Object.assign(T[k],X[k]);
 const D0={lang:'ko',age:-1,kind:-1,f:0,when:-1,mix:[0,0,0,0,0,.6,.5],vol:.6,notch:true,log:{},done:false};
 let S=JSON.parse(JSON.stringify(D0));
 try{Object.assign(S,JSON.parse(localStorage.getItem('goyo')||'{}'))}catch(e){}
@@ -229,21 +265,23 @@ function loop(){
 function napp(v){try{window.GoyoApp&&window.GoyoApp.playing(v)}catch(e){}}
 window.goyoStop=()=>{if(on)stop()};
 /* ---------- 화면 ---------- */
-function go(n){scr=n;$$('.scr,#s5').forEach(e=>e.hidden=e.id!='s'+n);if(n!=3)unprev();
- if(n==3){const f=S.f||DEF[S.kind];$('#fq').value=f2x(f);$('#hz').textContent=f;$('#s3 .after').hidden=true;if(on)prev(S.kind,f)}
- if(n==5)ui();window.scrollTo(0,0)}
+function go(n){scr=n;$$('.scr,#s6').forEach(e=>e.hidden=e.id!='s'+n);if(n!=2)unprev();
+ if(n==2){const f=S.f||DEF[S.kind];$('#fq').value=f2x(f);$('#hz').textContent=f;$('#s2 .after').hidden=true;if(on)prev(S.kind,f)}
+ if(n==4){$('#dgo').hidden=false;$('#d2').hidden=$('#d3').hidden=true;$('#dq').textContent=t('d1')}
+ if(on&&ac)master.gain.setTargetAtTime(n==4?S.vol*.04:S.vol,ac.currentTime,1);
+ if(n>=5)ui();window.scrollTo(0,0)}
 function opts(el,arr,sel,cb){el.innerHTML=arr.map((a,i)=>`<button class="${i==sel?'sel':''}">${a}</button>`).join('');
  [...el.children].forEach((b,i)=>b.onclick=()=>cb(i))}
 function ui(){
- document.documentElement.lang=S.lang;document.body.classList.toggle('big',S.age>=2);
+ document.documentElement.lang=S.lang;
  $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
  $$('.langs').forEach(el=>opts(el,Object.keys(T).map(k=>T[k].name),Object.keys(T).indexOf(S.lang),i=>{S.lang=Object.keys(T)[i];save();ui()}));
  const ans=(id,arr,key,then)=>opts($(id),t(arr),S[key],i=>{S[key]=i;save();then&&then(i);ui();$(id).parentNode.querySelector('.after').hidden=false});
- ans('#o1','a1','age');
  ans('#o2','a2','kind',i=>{S.f=0;if(on){prev(i,DEF[i]);const me=tone;setTimeout(()=>{if(tone==me)unprev()},4000)}});
  ans('#o4','a4','when',i=>{const h=new Date().getHours();S.mix=SCN[i==0?3:h>=5&&h<9?0:h<17?1:h<21?2:3].slice();setMix()});
  $('#c2p').hidden=S.kind!=4;
- if(!br)$('#state').textContent=scr==5?t(on?'onS':'offS'):'';
+ $('#ol').innerHTML=[S.f>0?t('ol')[0].replace('{f}',S.f):t('ol0'),...t('ol').slice(1)].map(x=>'<li>'+x+'</li>').join('');
+ if(!br)$('#state').textContent=scr==6?t(on?'onS':'offS'):'';
  opts($('#scn'),t('scenes'),SCN.findIndex(m=>m.join()==S.mix.join()),i=>{S.mix=SCN[i].slice();setMix();save();ui();if(!on)play()});
  $('#mx').innerHTML=t('layers').map((l,i)=>`<span>${l}</span><input type="range" min="0" max="100" value="${Math.round(S.mix[i]*100)}" data-i="${i}" aria-label="${l}">`).join('');
  $$('#mx input').forEach(e=>e.oninput=()=>{S.mix[e.dataset.i]=e.value/100;setMix();save();$$('#scn button').forEach(b=>b.classList.remove('sel'))});
@@ -258,18 +296,22 @@ function ui(){
 $('#moon').onclick=()=>on?stop():play();
 $('#start').onclick=()=>{play();go(1)};
 $$('.nx').forEach(b=>b.onclick=()=>{
- if(scr==1)go(2);else if(scr==2)go(S.kind==4?4:3);else if(scr==3)go(S.done?5:4);
- else{S.done=true;if(S.when==0&&on)endT=Date.now()+30*6e4;save();if(!on)play();go(5)}});
+ if(scr==1)go(S.kind==4?3:2);else if(scr==2)go(S.done?6:3);else if(scr==3)go(4);else go(5)});
+$('#dgo').onclick=()=>{if(!on)play();master.gain.setTargetAtTime(S.vol,ac.currentTime,1.5);$('#dgo').hidden=true;$('#dq').textContent=t('d1c');
+ setTimeout(()=>{if(scr==4)$('#d2').hidden=false},6000)};
+const felt=y=>{$('#dc').textContent=t(y?'d3y':'d3n');$('#d3').hidden=false};
+$('#dy').onclick=()=>felt(1);$('#dn').onclick=()=>felt(0);
+$('#ob').onclick=()=>{S.done=true;if(S.when==0&&on)endT=Date.now()+30*6e4;save();if(!on)play();go(6)};
 $('#fq').oninput=e=>{const f=x2f(+e.target.value);$('#hz').textContent=f;
  if(tone)tone.p.setTargetAtTime(f,ac.currentTime,.03);else if(on)prev(S.kind,f)};
-$('#fok').onclick=()=>{S.f=x2f(+$('#fq').value);S.notch=true;save();unprev();setNotch();$('#s3 .after').hidden=false};
-$('#fskip').onclick=()=>{S.f=0;save();setNotch();go(S.done?5:4)};
+$('#fok').onclick=()=>{S.f=x2f(+$('#fq').value);S.notch=true;save();unprev();setNotch();$('#s2 .after').hidden=false};
+$('#fskip').onclick=()=>{S.f=0;save();setNotch();go(S.done?6:3)};
 $('#vol').oninput=e=>{S.vol=e.target.value/100;save();if(on)master.gain.setTargetAtTime(S.vol,ac.currentTime,.1)};
 $('#nt').onclick=()=>{S.notch=!S.notch;save();setNotch();ui()};
-$('#re').onclick=()=>{if(S.kind<0||S.kind==4)S.kind=0;if(!on)play();go(3)};
+$('#re').onclick=()=>{if(S.kind<0||S.kind==4)S.kind=0;if(!on)play();go(2)};
 $('#bt').onclick=()=>{br=br?0:Date.now();document.body.classList.toggle('breath',!!br);if(br&&!on)play();ui()};
 $('#reset').onclick=()=>{stop();br=0;document.body.classList.remove('breath');S=JSON.parse(JSON.stringify(D0));save();ui();go(0)};
-ui();go(S.done?5:0);
+ui();go(S.done?6:0);
 }
 </script>
 </body></html>
