@@ -1,5 +1,7 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,3 +18,10 @@ jobs:
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/bundle/release/*.aab
+      - name: 시험판 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk goyo-test.apk
+          gh release delete test -y --cleanup-tag || true
+          gh release create test goyo-test.apk --title "고요 시험판" --notes "폰에서 goyo-test.apk 를 눌러 설치합니다." --prerelease
