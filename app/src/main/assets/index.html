@@ -55,8 +55,8 @@ button.go{background:var(--ink);color:#15181d;border-color:var(--ink);font-weigh
 .row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 auto;min-height:48px;padding:6px 14px}
 .cm{margin:20px 0 14px;padding-left:14px;border-left:2px solid var(--cel);font-family:"Noto Serif KR",serif}
 input[type=range]{width:100%;height:44px;accent-color:var(--cel);margin:0}
-#ol{list-style:none;padding:0;margin:0 0 18px}#ol li{padding:12px 0 12px 30px;border-bottom:1px solid var(--line);position:relative}
-#ol li::before{content:"";position:absolute;left:4px;top:1.25em;width:12px;height:12px;border-radius:50%;background:var(--cel)}
+.ck{list-style:none;padding:0;margin:0 0 18px}.ck li{padding:12px 0 12px 30px;border-bottom:1px solid var(--line);position:relative}
+.ck li::before{content:"";position:absolute;left:4px;top:1.25em;width:12px;height:12px;border-radius:50%;background:var(--cel)}
 .price{font:600 1.15em "Noto Serif KR",serif;text-align:center}
 .hz{font:600 2em "Noto Serif KR",serif;text-align:center;white-space:nowrap}
 </style>
@@ -65,6 +65,23 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cel);margin:0}
  <p class="q" data-t="intro"></p><p data-t="intro2"></p>
  <div class="row langs" style="margin:18px 0"></div>
  <button class="go" id="start" data-t="start"></button>
+</section>
+<p class="mut" id="pg" style="text-align:right;margin:14px 0 -14px"></p>
+<section class="scr" id="sA" hidden>
+ <p class="q" data-t="qA"></p><div class="opts" id="oA"></div>
+ <div hidden class="after"><p class="cm" data-t="cA"></p><button class="go nx" data-t="next"></button></div>
+</section>
+<section class="scr" id="sB" hidden>
+ <p class="q" data-t="qB"></p><div class="opts" id="oB"></div>
+ <div hidden class="after"><p class="cm" data-t="cB"></p><button class="go nx" data-t="next"></button></div>
+</section>
+<section class="scr" id="sC" hidden>
+ <p class="q" data-t="qC"></p><div class="opts" id="oC"></div>
+ <div hidden class="after"><p class="cm" data-t="cC"></p><button class="go nx" data-t="next"></button></div>
+</section>
+<section class="scr" id="sS" hidden>
+ <p class="q" data-t="sm1"></p><ul id="sl" class="ck"></ul>
+ <p class="cm" data-t="sm2"></p><button class="go nx" data-t="next"></button>
 </section>
 <section class="scr" id="s1" hidden>
  <p class="q" data-t="q2"></p><p class="mut" data-t="q2h"></p><div class="opts" id="o2"></div>
@@ -90,7 +107,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cel);margin:0}
 </section>
 <section class="scr" id="s5" hidden>
  <p class="q" data-t="o1"></p>
- <ul id="ol"></ul>
+ <ul id="ol" class="ck"></ul>
  <p class="price" data-t="op"></p>
  <button class="go" id="ob" data-t="ob"></button>
  <p class="mut" data-t="onote" style="text-align:center"></p>
@@ -200,7 +217,29 @@ d3y:'太好了。这段声音会一直陪在您身边。',d3n:'没关系。我�
 o1:'让这段声音每天陪着您',ol:['贴合您耳鸣音高({f}Hz)的声音','陪您入睡的定时关闭','山寺一天的四种景色和七种声音','没有广告 · 不联网也能播放'],ol0:'慢慢贴合您耳朵的声音',
 op:'终身使用 · 只付一次,无需订阅',ob:'免费开始',onote:'现在是试用期,所有功能免费开放。',more:'细致调整'}};
 for(const k in X)Object.assign(T[k],X[k]);
-const D0={lang:'ko',age:-1,kind:-1,f:0,when:-1,mix:[0,0,0,0,0,.6,.5],vol:.6,notch:true,log:{},done:false};
+const Y={
+ko:{intro2:'소리를 켜고 편히 앉아 주세요. 몇 가지만 여쭙고, 꼭 맞는 소리를 지어 드리겠습니다.',
+qA:'그 소리와 함께한 지 얼마나 되셨나요?',aA:['얼마 안 됐어요','1년쯤 됐어요','여러 해 됐어요','아주 오래됐어요'],cA:'그동안 혼자 견디느라 애쓰셨습니다. 이제 같이 가겠습니다.',
+qB:'그 소리 때문에 무엇이 가장 힘드신가요?',aB:['잠들기가 어려워요','집중이 잘 안 돼요','마음이 불안해요','쉽게 지쳐요'],cB:'그럴 만합니다. 누구라도 그랬을 겁니다.',
+qC:'어떤 소리에 마음이 놓이시나요?',aC:['빗소리','흐르는 물소리','파도 소리','은은한 종소리'],cC:'그 소리를 한가운데에 두겠습니다.',
+sm1:'말씀해 주신 대로 소리를 지었습니다',sm2:'이제 직접 들어 보시겠어요?',lb:['함께한 시간','귀의 소리','소리 높이','힘든 때','가장 힘든 점','곁에 둘 소리']},
+en:{intro2:'Turn your sound on and sit comfortably. I will ask a few things, then shape a sound that fits you.',
+qA:'How long has that sound been with you?',aA:['Not long','About a year','Several years','A very long time'],cA:'You have carried this alone long enough. From here, we go together.',
+qB:'What is hardest because of it?',aB:['Falling asleep','Concentrating','Feeling anxious','Getting tired easily'],cB:'That makes sense. Anyone would feel the same.',
+qC:'Which sound puts your mind at ease?',aC:['Rain','Flowing water','Ocean waves','A soft bell'],cC:'I will place that sound at the center.',
+sm1:'Your sound is shaped from what you told me',sm2:'Would you like to hear it now?',lb:['Time together','Sound in your ears','Pitch','Hardest time','Hardest part','Sound to keep close']},
+ja:{intro2:'音を出して、楽にお座りください。いくつかお尋ねして、ぴったりの音をお作りします。',
+qA:'その音とは、どのくらいのお付き合いですか?',aA:['まだ日が浅いです','一年ほどです','何年にもなります','とても長いです'],cA:'これまでお一人でよく耐えてこられました。ここからはご一緒します。',
+qB:'その音のせいで、いちばんつらいことは何ですか?',aB:['寝つきにくい','集中しにくい','気持ちが落ち着かない','疲れやすい'],cB:'無理もありません。誰でもそうなります。',
+qC:'どんな音に心が安らぎますか?',aC:['雨の音','流れる水の音','波の音','やさしい鐘の音'],cC:'その音をまんなかに置きます。',
+sm1:'お話のとおりに音をお作りしました',sm2:'では、実際に聞いてみませんか?',lb:['ともに過ごした時間','耳の音','音の高さ','つらい時','いちばんつらいこと','そばに置く音']},
+zh:{intro2:'请打开声音,舒服地坐好。我只问几件事,然后为您做一段合适的声音。',
+qA:'那个声音陪了您多久了?',aA:['没多久','大约一年','好几年了','非常久了'],cA:'这些日子您一个人撑着,辛苦了。从现在起我们一起走。',
+qB:'因为它,您最难受的是什么?',aB:['很难入睡','不容易专心','心里不安','容易疲倦'],cB:'这很自然。换了谁都会这样。',
+qC:'什么声音让您安心?',aC:['雨声','流水声','海浪声','轻柔的钟声'],cC:'我会把这个声音放在正中间。',
+sm1:'已按您说的做好了声音',sm2:'现在亲耳听一听吗?',lb:['相伴的时间','耳朵里的声音','音高','难受的时候','最难受的事','留在身边的声音']}};
+for(const k in Y)Object.assign(T[k],Y[k]);
+const D0={lang:'ko',age:-1,dur:-1,hard:-1,like:-1,kind:-1,f:0,when:-1,mix:[0,0,0,0,0,.6,.5],vol:.6,notch:true,log:{},done:false};
 let S=JSON.parse(JSON.stringify(D0));
 try{Object.assign(S,JSON.parse(localStorage.getItem('goyo')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('goyo',JSON.stringify(S))}catch(e){}};
@@ -209,7 +248,7 @@ const SCN=[[0,.3,0,.2,0,.6,.5],[0,.6,0,.3,0,.3,.3],[.5,0,0,.2,.2,.4,.5],[.3,0,.4
 const DEF=[6000,220,7000,4500,90],SC=[.22,.3,.9,.4,.05,.5,.14],CH=[[73.42,110,146.83,220],[65.41,98,130.81,196],[82.41,123.47,164.81,246.94]];
 const x2f=x=>Math.round(100*Math.pow(120,x/100)),f2x=f=>100*Math.log(f/100)/Math.log(120);
 const day=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-let ac,master,bus,nA,nB,wb,G=[],pad=[],on=false,tone=null,bowlT=0,endT=0,tick=0,br=0,scr=0;
+const ONB=[0,0,.35,0,0,0,.55];let onb=!S.done,ac,master,bus,nA,nB,wb,G=[],pad=[],on=false,tone=null,bowlT=0,endT=0,tick=0,br=0,scr=0;
 
 /* ---------- 소리 ---------- */
 function nbuf(brown){const n=ac.sampleRate*5,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;
@@ -236,7 +275,7 @@ function boot(){
   pad=CH[0].map((f,i)=>{const o=ac.createOscillator(),a=gn(.25);o.type=i%2?'triangle':'sine';o.frequency.value=f;lfo(.03+i*.017,.15,a.gain);chain(o,a,lp);o.start();return o})}
  setNotch();setMix();setInterval(loop,1000);
 }
-function setMix(){if(ac)G.forEach((g,i)=>g.gain.setTargetAtTime(S.mix[i]*SC[i],ac.currentTime,.4))}
+function setMix(){if(ac)G.forEach((g,i)=>g.gain.setTargetAtTime((onb?ONB:S.mix)[i]*SC[i],ac.currentTime,.4))}
 function setNotch(){if(!ac)return;const ok=S.notch&&S.f>0;[nA,nB].forEach(n=>{n.type=ok?'notch':'allpass';n.frequency.value=S.f||1000;n.Q.value=1.4})}
 function strike(){const N=[196,220,261.63,293.66,329.63,392,440],f=N[Math.random()*N.length|0]*(Math.random()<.3?2:1),now=ac.currentTime,d=6+Math.random()*4;
  [[1,1],[1.003,.6],[2.76,.3],[5.4,.1]].forEach(([m,v])=>{const o=ac.createOscillator(),g=gn(0),e=now+d/(m>2?2:1);
@@ -253,7 +292,7 @@ function prev(kind,f){unprev();if(!ac)return;const g=gn(0),ns=[];let p;g.connect
 function unprev(){if(!tone)return;const o=tone;tone=null;o.g.gain.setTargetAtTime(0,ac.currentTime,.15);setTimeout(()=>{o.ns.forEach(n=>{try{n.stop()}catch(e){}});o.g.disconnect()},700)}
 function loop(){
  const now=ac.currentTime;
- if(on&&S.mix[5]>0&&now>bowlT){strike();bowlT=now+3+Math.random()*5}
+ if(on&&(onb?ONB:S.mix)[5]>0&&now>bowlT){strike();bowlT=now+3+Math.random()*5}
  if(++tick%45==0){const c=CH[(tick/45)%3];pad.forEach((o,i)=>o.frequency.setTargetAtTime(c[i],now,4))}
  if(endT){const r=endT-Date.now();if(r<=0){stop(6);$$('#tm button').forEach((b,i)=>b.classList.toggle('sel',i==3))}
   else{const s=Math.ceil(r/1000);$('#rem').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}}
@@ -268,7 +307,7 @@ function go(n){scr=n;$$('.scr,#s6').forEach(e=>e.hidden=e.id!='s'+n);if(n!=2)unp
  if(n==2){const f=S.f||DEF[S.kind];$('#fq').value=f2x(f);$('#hz').textContent=f;$('#s2 .after').hidden=true;if(on)prev(S.kind,f)}
  if(n==4){$('#dgo').hidden=false;$('#d2').hidden=$('#d3').hidden=true;$('#dq').textContent=t('d1')}
  if(on&&ac)master.gain.setTargetAtTime(n==4?S.vol*.04:S.vol,ac.currentTime,1);
- if(n>=5)ui();window.scrollTo(0,0)}
+ if(n>=5||n=='S')ui();const pi=['A',1,2,3,'B','C'].indexOf(n);$('#pg').textContent=pi<0?'':(pi+1)+' / 6';window.scrollTo(0,0)}
 function opts(el,arr,sel,cb){el.innerHTML=arr.map((a,i)=>`<button class="${i==sel?'sel':''}">${a}</button>`).join('');
  [...el.children].forEach((b,i)=>b.onclick=()=>cb(i))}
 function ui(){
@@ -277,7 +316,10 @@ function ui(){
  $$('.langs').forEach(el=>opts(el,Object.keys(T).map(k=>T[k].name),Object.keys(T).indexOf(S.lang),i=>{S.lang=Object.keys(T)[i];save();ui()}));
  const ans=(id,arr,key,then)=>opts($(id),t(arr),S[key],i=>{S[key]=i;save();then&&then(i);ui();$(id).parentNode.querySelector('.after').hidden=false});
  ans('#o2','a2','kind',i=>{S.f=0;if(on){prev(i,DEF[i]);const me=tone;setTimeout(()=>{if(tone==me)unprev()},4000)}});
- ans('#o4','a4','when',i=>{const h=new Date().getHours();S.mix=SCN[i==0?3:h>=5&&h<9?0:h<17?1:h<21?2:3].slice();setMix()});
+ const pick=()=>{const h=new Date().getHours(),m=SCN[S.when==0?3:h>=5&&h<9?0:h<17?1:h<21?2:3].slice(),k=[0,1,2,5][S.like];if(k!==undefined)m[k]=Math.max(m[k],.6);S.mix=m;setMix()};
+ ans('#o4','a4','when',pick);ans('#oA','aA','dur');ans('#oB','aB','hard');ans('#oC','aC','like',pick);
+ {const L=t('lb'),row=(i,v)=>v?'<li><span class="mut">'+L[i]+'</span><br>'+v+'</li>':'';
+ $('#sl').innerHTML=row(0,t('aA')[S.dur])+row(1,t('a2')[S.kind])+row(2,S.f>0?S.f+' Hz':'')+row(3,t('a4')[S.when])+row(4,t('aB')[S.hard])+row(5,t('aC')[S.like])}
  $('#c2p').hidden=S.kind!=4;
  $('#ol').innerHTML=[S.f>0?t('ol')[0].replace('{f}',S.f):t('ol0'),...t('ol').slice(1)].map(x=>'<li>'+x+'</li>').join('');
  if(!br)$('#state').textContent=scr==6?t(on?'onS':'offS'):'';
@@ -293,10 +335,10 @@ function ui(){
  $('#bars').innerHTML=[6,5,4,3,2,1,0].map(n=>{const d=new Date();d.setDate(d.getDate()-n);const v=S.log[day(d)]||0;return `<i style="height:${v*20}%" title="${d.getMonth()+1}/${d.getDate()}"></i>`}).join('');
 }
 $('#moon').onclick=()=>on?stop():play();
-$('#start').onclick=()=>{play();go(1)};
+$('#start').onclick=()=>{play();go('A')};
 $$('.nx').forEach(b=>b.onclick=()=>{
- if(scr==1)go(S.kind==4?3:2);else if(scr==2)go(S.done?6:3);else if(scr==3)go(4);else go(5)});
-$('#dgo').onclick=()=>{if(!on)play();master.gain.setTargetAtTime(S.vol,ac.currentTime,1.5);$('#dgo').hidden=true;$('#dq').textContent=t('d1c');
+ if(scr==1)go(S.kind==4?3:2);else if(scr==2)go(S.done?6:3);else go({A:1,3:'B',B:'C',C:'S',S:4,4:5}[scr])});
+$('#dgo').onclick=()=>{onb=false;setMix();if(!on)play();master.gain.setTargetAtTime(S.vol,ac.currentTime,1.5);$('#dgo').hidden=true;$('#dq').textContent=t('d1c');
  setTimeout(()=>{if(scr==4)$('#d2').hidden=false},6000)};
 const felt=y=>{$('#dc').textContent=t(y?'d3y':'d3n');$('#d3').hidden=false};
 $('#dy').onclick=()=>felt(1);$('#dn').onclick=()=>felt(0);
@@ -309,7 +351,7 @@ $('#vol').oninput=e=>{S.vol=e.target.value/100;save();if(on)master.gain.setTarge
 $('#nt').onclick=()=>{S.notch=!S.notch;save();setNotch();ui()};
 $('#re').onclick=()=>{if(S.kind<0||S.kind==4)S.kind=0;if(!on)play();go(2)};
 $('#bt').onclick=()=>{br=br?0:Date.now();document.body.classList.toggle('breath',!!br);if(br&&!on)play();ui()};
-$('#reset').onclick=()=>{stop();br=0;document.body.classList.remove('breath');S=JSON.parse(JSON.stringify(D0));save();ui();go(0)};
+$('#reset').onclick=()=>{stop();onb=true;br=0;document.body.classList.remove('breath');S=JSON.parse(JSON.stringify(D0));save();ui();go(0)};
 ui();go(S.done?6:0);
 }
 </script>
